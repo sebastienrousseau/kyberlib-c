@@ -1,0 +1,11 @@
+[package]
+name = "kyberlib-c"
+version = "0.0.18"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+kyberlib = "0.0.18"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
