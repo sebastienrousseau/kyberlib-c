@@ -1,0 +1,19 @@
+[package]
+name = "kyberlib-c-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+kyberlib-c = { path = ".." }
+kyberlib = "0.0.18"
+
+[[bin]]
+name = "fuzz_c_ffi"
+path = "fuzz_targets/fuzz_c_ffi.rs"
+test = false
+doc = false
