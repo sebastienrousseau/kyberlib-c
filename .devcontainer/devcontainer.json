@@ -12,5 +12,5 @@
       ]
     }
   },
-  "postCreateCommand": "cargo fetch --locked && make check-docs"
+  "postCreateCommand": "cargo fetch && make check-docs"
 }
