@@ -27,8 +27,11 @@ report it through
 
 ## Response and disclosure
 
-Reports follow the response targets and the coordinated disclosure
-process in
+- Acknowledgement within 48 hours.
+- Triage and severity within 7 days.
+- Fix target within 30 days for critical issues.
+
+Reports follow the coordinated disclosure process in
 [kyberlib's security policy](https://github.com/sebastienrousseau/kyberlib/blob/main/SECURITY.md):
 the fix ships first, then the advisory is published, with credit to the
 reporter if they agree.
