@@ -20,7 +20,8 @@ EXPECTED_HEADINGS = [
     "Install",
     "Requirements",
     "Quick Start",
-    f"The {PROJECT} ecosystem",
+    # The shared ecosystem section, word for word across every kyberlib repository.
+    "The kyberlib ecosystem",
     "Capabilities at a glance",
     "Ecosystem comparison",
     "Benchmarks",

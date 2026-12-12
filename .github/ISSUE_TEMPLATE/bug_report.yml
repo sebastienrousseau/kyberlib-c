@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 name: Bug report
-description: Report a defect in kyberlib
+description: Report a defect in kyberlib-c
 title: "fix: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        If this is a security vulnerability, do NOT open a public issue. Report it privately via [GitHub Security Advisories](https://github.com/sebastienrousseau/kyberlib/security/advisories/new).
+        If this is a security vulnerability, do NOT open a public issue. Report it privately via [GitHub Security Advisories](https://github.com/sebastienrousseau/kyberlib-c/security/advisories/new).
   - type: textarea
     id: description
     attributes:
@@ -27,6 +27,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Rust version (`rustc --version`), OS/arch, and `kyberlib` crate version + features.
+      description: Rust version (`rustc --version`), OS/arch, C compiler, and the `kyberlib-c` commit or version.
     validations:
       required: true
