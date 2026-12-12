@@ -7,21 +7,25 @@
 <h1 align="center">kyberlib-c</h1>
 
 <p align="center">
-  C-FFI shared and static library with cbindgen headers for FIPS 203 ML-KEM (kyberlib).
+  Experimental preview: a C ABI over kyberlib with one function, which checks the length of an ML-KEM-768 encapsulation key.
 </p>
 
 <p align="center">
   <a href="https://github.com/sebastienrousseau/kyberlib-c/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/kyberlib-c/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
-  <a href="https://crates.io/crates/kyberlib-c"><img src="https://img.shields.io/crates/v/kyberlib-c.svg?style=for-the-badge&color=fc8d62&logo=c" alt="Registry" height="28" /></a>
-  <a href="https://docs.rs/kyberlib-c"><img src="https://img.shields.io/docsrs/kyberlib-c?style=for-the-badge&labelColor=555555" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/kyberlib-c"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/kyberlib-c?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
-  <a href="DEVELOPMENT.md"><img src="https://img.shields.io/badge/MSRV-1.89-93450a.svg?style=for-the-badge&logo=c" alt="Minimum Rust version: 1.89" height="28" /></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/MSRV-1.89-93450a.svg?style=for-the-badge&logo=rust" alt="Minimum Rust version: 1.89" height="28" /></a>
 </p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/kyberlib-c/main/.github/demo.gif" alt="kyberlib-c terminal demo" width="100%" />
-</p>
+`kyberlib-c` is a Rust crate that builds a shared library (`cdylib`), a
+static library (`staticlib`) and an `rlib`, and exports one C function:
+`kyberlib_mlkem768_validate_ek`. That function returns `0` when it is
+given exactly 1184 bytes, the FIPS 203 length of an ML-KEM-768
+encapsulation key, and `-1` otherwise. It does not inspect the bytes. It
+does not generate keys, encapsulate or decapsulate.
+
+This is an experimental preview. It is not published to crates.io or any
+other registry, ships no C header, and you build it from source.
 
 ---
 
@@ -29,20 +33,20 @@
 
 **Getting started**
 
-- [Install](#install): package installation
+- [Install](#install): build from source
 - [Requirements](#requirements): toolchain floor, platforms
-- [Quick Start](#quick-start): minimal runnable example
+- [Quick Start](#quick-start): call the function from C
 
-**The kyberlib-c ecosystem**
+**The kyberlib ecosystem**
 
-- [The kyberlib-c ecosystem](#the-kyberlib-c-ecosystem): sibling crates and SDKs
+- [The kyberlib ecosystem](#the-kyberlib-ecosystem): the library and the tools around it
 
 **Library reference**
 
-- [Capabilities at a glance](#capabilities-at-a-glance): supported operations
+- [Capabilities at a glance](#capabilities-at-a-glance): what exists today
 - [Ecosystem comparison](#ecosystem-comparison): comparison matrix
 - [Benchmarks](#benchmarks): reference performance
-- [Features](#features): capability list
+- [Features](#features): Cargo features
 - [Configuration](#configuration): toolchain and build options
 - [Examples](#examples): runnable examples
 
@@ -59,40 +63,96 @@
 
 ## Install
 
-### As a library
+`kyberlib-c` is not on any package registry. Build it from source:
 
 ```sh
-make && sudo make install
+git clone https://github.com/sebastienrousseau/kyberlib-c.git
+cd kyberlib-c
+cargo build --release
 ```
+
+On Linux the build writes `target/release/libkyberlib_c.so` (shared) and
+`target/release/libkyberlib_c.a` (static). There is no install target:
+copy or link the library from `target/release/`.
+
+The build needs `kyberlib` 0.0.25 from crates.io.
 
 ---
 
 ## Requirements
 
-Minimum Rust version: 1.89 on Linux, macOS, and Windows.
+- Rust 1.89 or later.
+- A C compiler, to call the library from C.
+- Built and tested on Linux x86_64 with Rust 1.89.0 and 1.100.1. macOS
+  and Windows are not tested.
 
 ---
 
 ## Quick Start
 
+No header ships yet, so declare the function yourself. Save this as
+`example.c`:
+
 ```c
-#include "kyberlib.h"
-// kyberlib_mlkem768_validate_ek(ek, 1184);
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+
+/* No header ships with kyberlib-c yet: declare the one exported function. */
+int32_t kyberlib_mlkem768_validate_ek(const uint8_t *ptr, size_t len);
+
+int main(void) {
+    uint8_t ek[1184] = {0};
+    printf("1184 bytes: %d\n", kyberlib_mlkem768_validate_ek(ek, sizeof ek));
+    printf("1183 bytes: %d\n", kyberlib_mlkem768_validate_ek(ek, sizeof ek - 1));
+    printf("NULL:       %d\n", kyberlib_mlkem768_validate_ek(NULL, 1184));
+    return 0;
+}
 ```
+
+Link it against the static library and run it (Linux):
+
+```sh
+cc -o example example.c target/release/libkyberlib_c.a -lpthread -ldl -lm
+./example
+```
+
+```text
+1184 bytes: 0
+1183 bytes: -1
+NULL:       -1
+```
+
+### Safety contract
+
+`kyberlib_mlkem768_validate_ek(ptr, len)` reads `len` bytes from `ptr`.
+When `ptr` is not null, it must point to memory valid for reads of `len`
+bytes that nothing writes to during the call; otherwise the behaviour is
+undefined. A null `ptr` is allowed and returns `-1`.
 
 ---
 
-## The kyberlib-c ecosystem
+## The kyberlib ecosystem
 
-Part of the [kyberlib](https://github.com/sebastienrousseau/kyberlib) FIPS 203 ML-KEM family.
+kyberlib is one library and the tools built around it, all at version
+0.0.25. `kyberlib` and `kyberlib-wasm` are on crates.io.
+`kyberlib-hybrid` and `kyberlib-pkcs8` are complete but stay
+unpublished until the third-party audit. The CLI, the C library and the
+two SDKs are experimental previews: built from source, not published,
+and smaller than the library, as each row says.
 
 | Component | Purpose | Use case |
 | :--- | :--- | :--- |
-| [kyberlib](https://github.com/sebastienrousseau/kyberlib) | Pure-Rust FIPS 203 ML-KEM core | Rust applications and libraries |
-| [kyberlib-cli](https://github.com/sebastienrousseau/kyberlib-cli) | FIPS 203 ML-KEM CLI | Terminal and CI workflows |
-| [kyberlib-c](https://github.com/sebastienrousseau/kyberlib-c) | C-FFI `cdylib` and headers | C/C++ and system libraries |
-| [kyberlib-sdk-python](https://github.com/sebastienrousseau/kyberlib-sdk-python) | Python SDK | Python services |
-| [kyberlib-sdk-typescript](https://github.com/sebastienrousseau/kyberlib-sdk-typescript) | TypeScript SDK | Node.js and browser apps |
+| [`kyberlib`](https://github.com/sebastienrousseau/kyberlib/tree/main/crates/kyberlib) | FIPS 203 ML-KEM-512, -768 and -1024; typed `KemCore` API; optional `fips` backend. On crates.io | Any Rust program that needs post-quantum key exchange |
+| [`kyberlib-wasm`](https://github.com/sebastienrousseau/kyberlib/tree/main/crates/kyberlib-wasm) | `wasm-bindgen` bindings for ML-KEM-768. On crates.io; no npm package | Browsers, Node.js, Deno, Cloudflare Workers |
+| [`kyberlib-hybrid`](https://github.com/sebastienrousseau/kyberlib/tree/main/crates/kyberlib-hybrid) | RFC 10024 TLS hybrid groups X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024, and the X-Wing KEM. Unpublished until the audit | TLS stacks; HPKE-style protocols that need one hybrid secret |
+| [`kyberlib-pkcs8`](https://github.com/sebastienrousseau/kyberlib/tree/main/crates/kyberlib-pkcs8) | RFC 9935 PKCS#8, SubjectPublicKeyInfo and PEM, including encrypted PKCS#8. Unpublished until the audit | Key files that OpenSSL 3.5 reads and writes |
+| [`kyberlib-cli`](https://github.com/sebastienrousseau/kyberlib-cli) | Experimental preview: runs an ML-KEM-768 round trip, and all three parameter sets in an interactive terminal UI. Build from source | Trying kyberlib from a terminal |
+| [`kyberlib-c`](https://github.com/sebastienrousseau/kyberlib-c) | Experimental preview: a C ABI with one function, which validates an ML-KEM-768 encapsulation key. Build from source | Early C integration testing |
+| [`kyberlib-sdk-python`](https://github.com/sebastienrousseau/kyberlib-sdk-python) | Experimental preview: checks ML-KEM-768 key lengths in pure Python; it does not call kyberlib yet. Build from source | Following the Python API as it takes shape |
+| [`kyberlib-sdk-typescript`](https://github.com/sebastienrousseau/kyberlib-sdk-typescript) | Experimental preview: checks ML-KEM-768 key lengths in TypeScript; it does not call `kyberlib-wasm` yet. Build from source | Following the TypeScript API as it takes shape |
+| [kyberlib.com](https://kyberlib.com/) | Project website ([source](https://github.com/sebastienrousseau/kyberlib.github.io)) | Guides, security notes and the changelog |
+| [docs.kyberlib.com](https://docs.kyberlib.com/kyberlib/index.html) | API reference for every crate in the workspace | Looking up types and functions |
 
 ---
 
@@ -100,44 +160,68 @@ Part of the [kyberlib](https://github.com/sebastienrousseau/kyberlib) FIPS 203 M
 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
-| FIPS 203 ML-KEM | ML-KEM-512, -768, -1024 | Supported |
-| Fuzzing | ClusterFuzzLite PR gate | Active |
+| C ABI | `kyberlib_mlkem768_validate_ek`: accepts 1184 bytes, rejects other lengths and a null pointer | Experimental |
+| C ABI | FIPS 203 modulus check on the encapsulation key | Not implemented |
+| C ABI | Key generation, encapsulation, decapsulation | Not implemented |
+| C ABI | ML-KEM-512 and ML-KEM-1024 | Not implemented |
+| Headers | A C header (`.h`) | Not shipped |
+| Build outputs | Shared and static library (checked on Linux: `.so`, `.a`) | Available |
+| Fuzzing | ClusterFuzzLite target `fuzz_c_ffi`, run in code-change mode (up to 300 seconds) on pull requests to `main` | Configured |
 
 ---
 
 ## Ecosystem comparison
 
-See [kyberlib docs/COMPARISON.md](https://github.com/sebastienrousseau/kyberlib/blob/main/docs/COMPARISON.md).
+`kyberlib-c` exposes one length check, so there is nothing to compare
+yet. For the `kyberlib` library itself, see
+[kyberlib docs/COMPARISON.md](https://github.com/sebastienrousseau/kyberlib/blob/main/docs/COMPARISON.md).
 
 ---
 
 ## Benchmarks
 
-See [kyberlib docs/BENCHMARKS.md](https://github.com/sebastienrousseau/kyberlib/blob/main/docs/BENCHMARKS.md).
+No benchmarks have been run for `kyberlib-c`. For the `kyberlib` library,
+see
+[kyberlib docs/BENCHMARKS.md](https://github.com/sebastienrousseau/kyberlib/blob/main/docs/BENCHMARKS.md).
 
 ---
 
 ## Features
 
-Pure-Rust FIPS 203 ML-KEM interoperability across targets.
+`kyberlib-c` defines no Cargo features. It depends on `kyberlib` 0.0.25
+with its default features.
 
 ---
 
 ## Configuration
 
-Standard toolchain configuration via manifest and `Makefile`.
+There is nothing to configure. The crate builds with Cargo's default
+profiles; `cargo build --release` gives an optimised library.
 
 ---
 
 ## Examples
 
-See tests and `fuzz/` targets in this repository.
+- The C program in [Quick Start](#quick-start).
+- Unit tests in [`src/lib.rs`](src/lib.rs): `cargo test`.
+- The fuzz target [`fuzz/fuzz_targets/fuzz_c_ffi.rs`](fuzz/fuzz_targets/fuzz_c_ffi.rs),
+  run by ClusterFuzzLite.
 
 ---
 
 ## When not to use kyberlib-c
 
-Pre-1.0 (`0.0.18`); not yet independently audited.
+- To validate an ML-KEM-768 encapsulation key fully: the function checks
+  the length only, not the FIPS 203 modulus check, so it accepts 1184
+  bytes whatever they hold.
+- For key exchange: there is no key generation, encapsulation or
+  decapsulation in the C ABI.
+- When you need a package: it is not published to any registry and ships
+  no C header.
+- When you need a stable ABI: the exported function may change in any
+  `0.0.x` release.
+- In production: it is an experimental preview, pre-1.0 (`0.0.25`), and
+  not independently audited.
 
 ---
 
@@ -147,6 +231,14 @@ Pre-1.0 (`0.0.18`); not yet independently audited.
 make ci
 make check-docs
 ```
+
+`make ci` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`
+and `cargo test --locked`. No `Cargo.lock` is committed yet, so create one
+first with `cargo generate-lockfile`.
+
+GitHub Actions runs the docs check, markdownlint and REUSE lint on every
+push, dependency review on pull requests, and ClusterFuzzLite on pull
+requests to `main`. CI does not build or test the Rust code yet.
 
 ---
 
@@ -167,7 +259,8 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ## Stability guarantees
 
-`0.0.x` SemVer: the patch version is the breaking axis until `1.0.0`.
+`0.0.x` SemVer: the patch version is the breaking axis until `1.0.0`. The
+C ABI is experimental and may change in any release.
 
 ---
 

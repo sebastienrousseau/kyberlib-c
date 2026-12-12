@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 name: Feature request
-description: Propose an improvement or new capability for kyberlib
+description: Propose an improvement or new capability for kyberlib-c
 title: "feat: "
 labels: ["enhancement"]
 body:
@@ -9,7 +9,7 @@ body:
     id: summary
     attributes:
       label: Summary
-      description: Clear description of the proposed capability and why it fits kyberlib.
+      description: Clear description of the proposed capability and why it fits kyberlib-c.
     validations:
       required: true
   - type: textarea
