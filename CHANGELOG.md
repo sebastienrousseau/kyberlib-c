@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **CI builds and tests the crate**: new `ci.yml` jobs run `cargo build` and `cargo test` on Rust 1.89.0 and 1.100.1 with `RUSTFLAGS=-D warnings`, rustfmt and `cargo clippy --all-targets -- -D warnings`, the tests under Miri, a line and branch coverage gate of 80% each with `cargo-llvm-cov`, and a DCO sign-off check on pull requests.
+- **C ABI contract tests** in `tests/ffi_contract.rs`: a null pointer with any length (including `usize::MAX`), an empty input, every length from 0 to 1185, a buffer longer than `len`, an unaligned pointer, and an input that must not be modified.
+- **Governance and assurance documents**: `GOVERNANCE.md` gains roles and responsibilities, access continuity and the bus factor; `DCO`, `docs/ASSURANCE-CASE.md` and `docs/ROADMAP.md` are new; `CONTRIBUTING.md` gains the test policy, how to run the tests, code review standards and DCO sign-off; `SECURITY.md` states how reporters are credited.
+- **Makefile targets** `build`, `test`, `lint`, `coverage` and `miri`.
+
+### Changed
+
+- **No `--locked` in the Makefile**: `make ci` and `make test` ran `cargo test --locked`, which fails without the `Cargo.lock` this library does not commit. `.gitignore` now ignores `Cargo.lock`.
+- **SPDX headers**: `src/lib.rs`, the fuzz target, `.clusterfuzzlite/build.sh`, both `Cargo.toml` files and `GNUmakefile` carry `SPDX-FileCopyrightText` and `SPDX-License-Identifier` lines.
+
 ## [0.0.25] - 2026-12-12
 
 ### Changed
