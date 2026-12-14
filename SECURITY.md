@@ -35,3 +35,11 @@ Reports follow the coordinated disclosure process in
 [kyberlib's security policy](https://github.com/sebastienrousseau/kyberlib/blob/main/SECURITY.md):
 the fix ships first, then the advisory is published, with credit to the
 reporter if they agree.
+
+## Credit for reporters
+
+Reporters are credited by the name or handle they choose, in the
+published GitHub Security Advisory (as a credited finder) and in the
+`CHANGELOG.md` entry of the release that carries the fix. A reporter who
+prefers to stay anonymous is not named. Credit is offered whether or not
+the report leads to a CVE.

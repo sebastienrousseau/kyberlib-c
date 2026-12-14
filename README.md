@@ -203,7 +203,8 @@ profiles; `cargo build --release` gives an optimised library.
 ## Examples
 
 - The C program in [Quick Start](#quick-start).
-- Unit tests in [`src/lib.rs`](src/lib.rs): `cargo test`.
+- Unit tests in [`src/lib.rs`](src/lib.rs) and C ABI contract tests in
+  [`tests/ffi_contract.rs`](tests/ffi_contract.rs): `cargo test`.
 - The fuzz target [`fuzz/fuzz_targets/fuzz_c_ffi.rs`](fuzz/fuzz_targets/fuzz_c_ffi.rs),
   run by ClusterFuzzLite.
 
@@ -228,17 +229,27 @@ profiles; `cargo build --release` gives an optimised library.
 ## Development
 
 ```bash
-make ci
-make check-docs
+make build       # cargo build --release
+make test        # cargo test
+make lint        # cargo fmt --check, cargo clippy --all-targets -- -D warnings
+make ci          # make lint, then make test
+make coverage    # line and branch coverage (nightly, cargo-llvm-cov), fails under 80% of lines
+make miri        # the tests under Miri (nightly)
+make check-docs  # README headings, PR template sync, version carriers
 ```
 
-`make ci` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`
-and `cargo test --locked`. No `Cargo.lock` is committed yet, so create one
-first with `cargo generate-lockfile`.
+No `Cargo.lock` is committed, because this is a library; Cargo creates
+one locally on the first build.
 
-GitHub Actions runs the docs check, markdownlint and REUSE lint on every
-push, dependency review on pull requests, and ClusterFuzzLite on pull
-requests to `main`. CI does not build or test the Rust code yet.
+GitHub Actions builds and tests the crate on Rust 1.89.0 and 1.100.1
+with `RUSTFLAGS=-D warnings`, runs rustfmt and clippy with
+`-D warnings`, runs the tests under Miri, and gates line and branch
+coverage at 80% each, on every push to `main` or a `feat/**` branch and
+on every pull request to `main`. It also runs the docs check,
+markdownlint and REUSE lint, a DCO sign-off check and dependency review
+on pull requests, and ClusterFuzzLite on pull requests to `main`.
+Contribution rules, including the test policy and the review standards,
+are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
@@ -252,6 +263,9 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 - [`DEVELOPMENT.md`](DEVELOPMENT.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- [`docs/ASSURANCE-CASE.md`](docs/ASSURANCE-CASE.md): threat model and security argument
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): what comes next
+- [`GOVERNANCE.md`](GOVERNANCE.md): roles, continuity and bus factor
 - [`CHANGELOG.md`](CHANGELOG.md)
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)
 

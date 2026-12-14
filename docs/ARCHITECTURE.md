@@ -25,3 +25,8 @@ encapsulation or decapsulation in the C ABI yet.
 
 The fuzz target [`fuzz/fuzz_targets/fuzz_c_ffi.rs`](../fuzz/fuzz_targets/fuzz_c_ffi.rs)
 calls the function with arbitrary bytes.
+
+The unit tests in [`src/lib.rs`](../src/lib.rs) and the C ABI contract
+tests in [`tests/ffi_contract.rs`](../tests/ffi_contract.rs) cover the
+null-pointer and length edge cases; CI also runs them under Miri. The
+security argument is in [`ASSURANCE-CASE.md`](ASSURANCE-CASE.md).
