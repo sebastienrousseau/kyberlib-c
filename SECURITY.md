@@ -3,8 +3,11 @@
 ## Supported versions
 
 `kyberlib-c` is an experimental preview, pre-1.0 and not independently
-audited. It has no published release yet. Security fixes land on `main`
-and in the next `0.0.x` version; older versions are not supported.
+audited. It is not published to any package registry; each release is
+a GitHub release with a source archive, checked as
+[`docs/VERIFYING.md`](docs/VERIFYING.md) describes. Security fixes land
+on `main` and in the next `0.0.x` version; older versions are not
+supported.
 
 | Version | Supported |
 | :--- | :---: |

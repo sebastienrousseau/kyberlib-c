@@ -55,9 +55,9 @@ jobs:
         with:
           toolchain: ${{ matrix.rust }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      # No Cargo.lock is committed (this is a library), so no --locked.
-      - run: cargo build --all-targets
-      - run: cargo test
+      # Cargo.lock is committed, so every build uses the locked versions.
+      - run: cargo build --locked --all-targets
+      - run: cargo test --locked
   lint:
     name: Lint (rustfmt, clippy)
     runs-on: ubuntu-latest
@@ -73,7 +73,7 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets -- -D warnings
   miri:
     name: Miri
     runs-on: ubuntu-latest
@@ -89,7 +89,7 @@ jobs:
           toolchain: nightly-2026-10-13
           components: miri
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo +nightly-2026-10-13 miri test
+      - run: cargo +nightly-2026-10-13 miri test --locked
   coverage:
     name: Coverage (line >= 80%, branch >= 80%)
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
           RUSTUP_TOOLCHAIN: nightly-2026-10-13
         run: |
           set -euo pipefail
-          cargo llvm-cov --branch --summary-only --fail-under-lines 80 | tee /tmp/cov.txt
+          cargo llvm-cov --locked --branch --summary-only --fail-under-lines 80 | tee /tmp/cov.txt
           awk '/^TOTAL/{
             gsub(/%/,"",$NF)
             if ($NF == "-" || $NF+0 < 80) {

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 
-# A library crate: no lockfile is committed.
-/Cargo.lock
+# Cargo.lock is committed so CI and release builds use the same
+# dependency versions; the fuzz workspace's lockfile is not.
 /fuzz/Cargo.lock
 /target/
 /fuzz/target/

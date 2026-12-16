@@ -8,10 +8,12 @@
 - **C ABI contract tests** in `tests/ffi_contract.rs`: a null pointer with any length (including `usize::MAX`), an empty input, every length from 0 to 1185, a buffer longer than `len`, an unaligned pointer, and an input that must not be modified.
 - **Governance and assurance documents**: `GOVERNANCE.md` gains roles and responsibilities, access continuity and the bus factor; `DCO`, `docs/ASSURANCE-CASE.md` and `docs/ROADMAP.md` are new; `CONTRIBUTING.md` gains the test policy, how to run the tests, code review standards and DCO sign-off; `SECURITY.md` states how reporters are credited.
 - **Makefile targets** `build`, `test`, `lint`, `coverage` and `miri`.
+- **`make install` and `make uninstall`**: install the static library and the shared library (`.so` on Linux, `.dylib` on macOS) to `$(DESTDIR)$(LIBDIR)`, with overridable `INSTALL`, `PREFIX` (default `/usr/local`), `LIBDIR` (default `$(PREFIX)/lib`) and `DESTDIR`. The old `install` target only created `$(PREFIX)/bin`.
+- **`docs/VERIFYING.md`**: how to check a release's source archive against `SHA256SUMS` and against the SSH-signed release tag, using the keys in `KEYS.asc`.
 
 ### Changed
 
-- **No `--locked` in the Makefile**: `make ci` and `make test` ran `cargo test --locked`, which fails without the `Cargo.lock` this library does not commit. `.gitignore` now ignores `Cargo.lock`.
+- **`Cargo.lock` is committed**, and the Makefile and CI pass `--locked` to every build, test, clippy, Miri and coverage run, so local builds, CI and the release source archive use the same dependency versions. 0.0.25's `make ci` ran `cargo test --locked` without a lockfile and failed.
 - **SPDX headers**: `src/lib.rs`, the fuzz target, `.clusterfuzzlite/build.sh`, both `Cargo.toml` files and `GNUmakefile` carry `SPDX-FileCopyrightText` and `SPDX-License-Identifier` lines.
 
 ## [0.0.25] - 2026-12-12
