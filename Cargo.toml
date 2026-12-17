@@ -3,12 +3,12 @@
 
 [package]
 name = "kyberlib-c"
-version = "0.0.25"
+version = "0.0.26"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-kyberlib = "0.0.25"
+kyberlib = "0.0.26"
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]

@@ -72,10 +72,24 @@ cargo build --release
 ```
 
 On Linux the build writes `target/release/libkyberlib_c.so` (shared) and
-`target/release/libkyberlib_c.a` (static). There is no install target:
-copy or link the library from `target/release/`.
+`target/release/libkyberlib_c.a` (static). To install them, run:
 
-The build needs `kyberlib` 0.0.25 from crates.io.
+```sh
+make install                      # into /usr/local/lib
+make install PREFIX=$HOME/.local  # into ~/.local/lib
+make uninstall                    # removes what make install wrote
+```
+
+`make install` builds the crate, then copies the static library and the
+shared library (`.so` on Linux, `.dylib` on macOS) to `$(LIBDIR)`, which
+defaults to `$(PREFIX)/lib`. It honours `DESTDIR` for staged installs.
+No C header and no pkg-config file are installed, because none exists
+yet.
+
+To check a downloaded release against its signed tag, see
+[`docs/VERIFYING.md`](docs/VERIFYING.md).
+
+The build needs `kyberlib` 0.0.26 from crates.io.
 
 ---
 
@@ -135,7 +149,7 @@ undefined. A null `ptr` is allowed and returns `-1`.
 ## The kyberlib ecosystem
 
 kyberlib is one library and the tools built around it, all at version
-0.0.25. `kyberlib` and `kyberlib-wasm` are on crates.io.
+0.0.26. `kyberlib`, `kyberlib-simd` and `kyberlib-wasm` are on crates.io.
 `kyberlib-hybrid` and `kyberlib-pkcs8` are complete but stay
 unpublished until the third-party audit. The CLI, the C library and the
 two SDKs are experimental previews: built from source, not published,
@@ -188,7 +202,7 @@ see
 
 ## Features
 
-`kyberlib-c` defines no Cargo features. It depends on `kyberlib` 0.0.25
+`kyberlib-c` defines no Cargo features. It depends on `kyberlib` 0.0.26
 with its default features.
 
 ---
@@ -221,7 +235,7 @@ profiles; `cargo build --release` gives an optimised library.
   no C header.
 - When you need a stable ABI: the exported function may change in any
   `0.0.x` release.
-- In production: it is an experimental preview, pre-1.0 (`0.0.25`), and
+- In production: it is an experimental preview, pre-1.0 (`0.0.26`), and
   not independently audited.
 
 ---
@@ -236,10 +250,13 @@ make ci          # make lint, then make test
 make coverage    # line and branch coverage (nightly, cargo-llvm-cov), fails under 80% of lines
 make miri        # the tests under Miri (nightly)
 make check-docs  # README headings, PR template sync, version carriers
+make install     # make build, then install the libraries under PREFIX
+make uninstall   # remove the installed libraries
 ```
 
-No `Cargo.lock` is committed, because this is a library; Cargo creates
-one locally on the first build.
+`Cargo.lock` is committed, and every build, test and lint target passes
+`--locked`, so local builds, CI and the release archive use the same
+dependency versions.
 
 GitHub Actions builds and tests the crate on Rust 1.89.0 and 1.100.1
 with `RUSTFLAGS=-D warnings`, runs rustfmt and clippy with
@@ -264,6 +281,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [`DEVELOPMENT.md`](DEVELOPMENT.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/ASSURANCE-CASE.md`](docs/ASSURANCE-CASE.md): threat model and security argument
+- [`docs/VERIFYING.md`](docs/VERIFYING.md): check a release against its signed tag
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): what comes next
 - [`GOVERNANCE.md`](GOVERNANCE.md): roles, continuity and bus factor
 - [`CHANGELOG.md`](CHANGELOG.md)

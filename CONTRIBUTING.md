@@ -26,8 +26,9 @@ not in a public issue.
 
 ## Getting set up
 
-You need Rust 1.89 or later. No `Cargo.lock` is committed, because this
-is a library; Cargo creates one locally on the first build.
+You need Rust 1.89 or later. `Cargo.lock` is committed, and the make
+targets pass `--locked`, so you build with the dependency versions CI
+tests.
 
 ```sh
 git clone https://github.com/sebastienrousseau/kyberlib-c.git
@@ -46,6 +47,8 @@ make test
 | `make coverage` | Line and branch coverage with `cargo-llvm-cov` on a nightly toolchain; fails under 80% of lines |
 | `make miri` | The tests under Miri on a nightly toolchain |
 | `make check-docs` | README headings, PR template sync, version carriers |
+| `make install` | `make build`, then installs the static and shared libraries to `$(DESTDIR)$(LIBDIR)` |
+| `make uninstall` | Removes the installed libraries |
 
 `make coverage` needs `cargo-llvm-cov` and the `llvm-tools-preview`
 component; `make miri` needs the `miri` component. Both use the
