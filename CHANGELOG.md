@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.0.27] - 2026-12-17
 
 ### Fixed
 
@@ -10,6 +10,11 @@
   itself, as the release standard requires. `make check-docs` and CI
   run `scripts/test_release_notes.py`. The 0.0.25 and 0.0.26 release
   notes were corrected by hand.
+
+### Changed
+
+- Version 0.0.27, in lockstep with the kyberlib family. It still builds
+  on kyberlib 0.0.26, the latest kyberlib release.
 
 ## [0.0.26] - 2026-12-17
 
