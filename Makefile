@@ -33,6 +33,7 @@ miri:
 
 check-docs:
 	python3 scripts/check_docs.py
+	python3 scripts/test_release_notes.py
 
 # Installs the static library and the shared library the platform builds
 # (.so on Linux, .dylib on macOS). No C header ships yet, so none is

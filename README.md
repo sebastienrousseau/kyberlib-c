@@ -235,7 +235,7 @@ profiles; `cargo build --release` gives an optimised library.
   no C header.
 - When you need a stable ABI: the exported function may change in any
   `0.0.x` release.
-- In production: it is an experimental preview, pre-1.0 (`0.0.26`), and
+- In production: it is an experimental preview, pre-1.0 (`0.0.27`), and
   not independently audited.
 
 ---
