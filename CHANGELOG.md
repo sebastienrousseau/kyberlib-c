@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.0.26] - 2026-12-17
 
 ### Added
 
@@ -13,6 +13,7 @@
 
 ### Changed
 
+- **kyberlib 0.0.26**: depend on `kyberlib` 0.0.26 (was 0.0.25), in the crate and in the fuzz target. `Cargo.lock` gains `kyberlib-simd` 0.0.26, kyberlib's new SIMD kernel crate, on by default. The release workflow's dry-run version is 0.0.26.
 - **`Cargo.lock` is committed**, and the Makefile and CI pass `--locked` to every build, test, clippy, Miri and coverage run, so local builds, CI and the release source archive use the same dependency versions. 0.0.25's `make ci` ran `cargo test --locked` without a lockfile and failed.
 - **SPDX headers**: `src/lib.rs`, the fuzz target, `.clusterfuzzlite/build.sh`, both `Cargo.toml` files and `GNUmakefile` carry `SPDX-FileCopyrightText` and `SPDX-License-Identifier` lines.
 

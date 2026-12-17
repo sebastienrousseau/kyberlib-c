@@ -11,10 +11,10 @@ supported.
 
 | Version | Supported |
 | :--- | :---: |
-| `0.0.25` | Yes |
-| `< 0.0.25` | No |
+| `0.0.26` | Yes |
+| `< 0.0.26` | No |
 
-`kyberlib-c` 0.0.25 depends on `kyberlib` 0.0.25.
+`kyberlib-c` 0.0.26 depends on `kyberlib` 0.0.26.
 
 ## Reporting a vulnerability
 
