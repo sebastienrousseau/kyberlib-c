@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `KEYS.asc` lists the two ECDSA signing keys registered on GitHub.
+  It lacked the one that signs `v0.0.26` and `v0.0.27`, so
+  `git verify-tag` against it failed for both tags.
+
 ## [0.0.27] - 2026-12-17
 
 ### Fixed
