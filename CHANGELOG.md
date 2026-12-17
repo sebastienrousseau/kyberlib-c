@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Release notes list every pull request merged since the previous tag
+  (title, author and link, from the GitHub API) instead of one
+  "Lockstep release" line, and the checksums include `SHA256SUMS`
+  itself, as the release standard requires. `make check-docs` and CI
+  run `scripts/test_release_notes.py`. The 0.0.25 and 0.0.26 release
+  notes were corrected by hand.
+
 ## [0.0.26] - 2026-12-17
 
 ### Added
