@@ -13,8 +13,8 @@
 
 ### Changed
 
-- Version 0.0.27, in lockstep with the kyberlib family. It still builds
-  on kyberlib 0.0.26, the latest kyberlib release.
+- Version 0.0.27, in lockstep with the kyberlib family, built on
+  kyberlib 0.0.27.
 
 ## [0.0.26] - 2026-12-17
 

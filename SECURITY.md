@@ -14,7 +14,7 @@ supported.
 | `0.0.27` | Yes |
 | `< 0.0.27` | No |
 
-`kyberlib-c` 0.0.27 depends on `kyberlib` 0.0.26.
+`kyberlib-c` 0.0.27 depends on `kyberlib` 0.0.27.
 
 ## Reporting a vulnerability
 

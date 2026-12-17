@@ -5,7 +5,7 @@
 
 `kyberlib-c` is one Rust source file, [`src/lib.rs`](../src/lib.rs),
 built as a `cdylib`, a `staticlib` and an `rlib`. Its only dependency is
-`kyberlib` 0.0.26.
+`kyberlib` 0.0.27.
 
 It exports one C function:
 
