@@ -89,7 +89,7 @@ yet.
 To check a downloaded release against its signed tag, see
 [`docs/VERIFYING.md`](docs/VERIFYING.md).
 
-The build needs `kyberlib` 0.0.26 from crates.io.
+The build needs `kyberlib` 0.0.27 from crates.io.
 
 ---
 
@@ -149,7 +149,7 @@ undefined. A null `ptr` is allowed and returns `-1`.
 ## The kyberlib ecosystem
 
 kyberlib is one library and the tools built around it, all at version
-0.0.26. `kyberlib`, `kyberlib-simd` and `kyberlib-wasm` are on crates.io.
+0.0.27. `kyberlib`, `kyberlib-simd` and `kyberlib-wasm` are on crates.io.
 `kyberlib-hybrid` and `kyberlib-pkcs8` are complete but stay
 unpublished until the third-party audit. The CLI, the C library and the
 two SDKs are experimental previews: built from source, not published,
@@ -202,7 +202,7 @@ see
 
 ## Features
 
-`kyberlib-c` defines no Cargo features. It depends on `kyberlib` 0.0.26
+`kyberlib-c` defines no Cargo features. It depends on `kyberlib` 0.0.27
 with its default features.
 
 ---
